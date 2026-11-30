@@ -14,13 +14,15 @@ make
 make test
 ```
 
-Dependencies are managed via `Makefile.PL` (not cpanfile). Install them with:
+Dependencies are declared in `Makefile.PL` (authoritative for CPAN).
+A `cpanfile` also exists for CI dependency installation. Install them with:
 
 ```bash
 cpanm --notest --installdeps .
 ```
 
-CI runs on `perldocker/perl-tester` containers across Perl 5.10–5.32.
+CI runs on `perldocker/perl-tester` containers (Perl 5.14+), plus
+Ubuntu (system Perl), macOS, and Windows (Strawberry Perl).
 
 ## Key Architecture
 
@@ -34,7 +36,7 @@ Net::ACME2              — Main client (subclass to set HOST/DIRECTORY_PATH)
   │   └── HTTP::Convert — HTTP::Tiny ↔ internal conversion
   ├── JWTMaker          — JWS construction
   │   ├── JWTMaker::RSA — RS256 signing
-  │   └── JWTMaker::ECC— ES256/ES384 signing
+  │   └── JWTMaker::ECC— ES256/ES384/ES512 signing
   ├── Order             — ACME order object
   ├── Authorization     — ACME authorization object
   ├── Challenge/*       — http_01, dns_01, tls_alpn_01
@@ -48,8 +50,8 @@ AccountKey.pm selects backends in priority order:
 - **RSA**: Crypt::PK::RSA → Crypt::Perl (pure Perl fallback)
 - **ECDSA**: Crypt::PK::ECC → Crypt::Perl
 
-CryptX is optional — not in PREREQ_PM. Tests must handle its absence
-gracefully with `eval { require ... }` and SKIP blocks.
+CryptX is required (in PREREQ_PM) as the primary crypto backend.
+Crypt::Perl is also required for X.509 operations and as a runtime fallback.
 
 ## Test Patterns
 
@@ -63,7 +65,7 @@ gracefully with `eval { require ... }` and SKIP blocks.
 
 ## Conventions
 
-- **Minimum Perl**: 5.10.0
+- **Minimum Perl**: 5.14.0
 - **Commit messages**: Short, lowercase, descriptive (no conventional commits)
 - **MANIFEST**: Generated via `make manifest`. Don't hand-edit or re-sort it.
 - **Releases**: Done by the maintainer. Never bump versions or update Changes.

@@ -56,6 +56,25 @@ LeDDedG+NvKKcj0P3uJV994RSyitrijBQvN2ccSuL67IHUQ3I4O7S7eKRNsU8R7K
 -----END EC PRIVATE KEY-----
 END
 
+my $_P521_KEY = <<END;
+-----BEGIN EC PRIVATE KEY-----
+MIIChgIBAQRCAcOXyhHQ4AOAVx+EnClQLCYdiQYFmOKvsmFNVZ4gjsIy+PwvvAFv
+p8//UOyggDHJvc07uhocuW4947+dpsYHhWsToIIBrzCCAasCAQEwTQYHKoZIzj0B
+AQJCAf//////////////////////////////////////////////////////////
+////////////////////////////MIGHBEIB////////////////////////////
+//////////////////////////////////////////////////////////wEQVGV
+PrlhjhyaH5KaIaC2hUDuotpyW5mzFfO4tImRjvEJ4VYZOVHsfpN7FlLAvTuxvwc1
+c9+IPSw08e9FH9RrUD8ABIGFBADGhY4GtwQE6c2ePstmI5W0QpxkgTkFP7Uh+Civ
+YGtNPbqhS1537+dZKP4dwSei/6jeM0izwYVqQpv5fn4xwuW9ZgEYOSlqeJo7wARc
+il+0LH0b2Zj1RElXm0RoF6+9Fyc+ZiyX7nKZXvQmQMVQuQE/rQdhNTxwhqJywkCI
+vpR2n9FmUAJCAf//////////////////////////////////////////+lGGh4O/
+L5Zrf8wBSPcJpdA7tcm4iZxHrrtvtx6ROGQJAgEBoYGJA4GGAAQAF1sHhiFIOGNE
++6mDPkSpoHqrF6QHJv/nvZwWv6QV1UAIipGiEk1P6NeKyhtCP/VeZSZ3UBQFgz6T
+dW0qfjp5TSgBdrSrZfIRAbbPPgCLLcoVNjlbsNElv8RvduY3DTzKAIF9/WTR8vNq
+zmBr9cVwv/Ji2IycSNLMEa71i6GnelHbVQU=
+-----END EC PRIVATE KEY-----
+END
+
 #----------------------------------------------------------------------
 # Helper: build a JWTMaker from a PEM key
 #----------------------------------------------------------------------
@@ -183,6 +202,26 @@ sub _make_jwt_maker {
 }
 
 #----------------------------------------------------------------------
+# Tests: create_full_jws (ECDSA P-521)
+#----------------------------------------------------------------------
+
+{
+    my $maker = _make_jwt_maker($_P521_KEY);
+
+    my $jws = $maker->create_full_jws(
+        payload => { curve => '521' },
+    );
+
+    my (undef, $header, $payload) = Test::Crypt::decode_acme2_jwt_extract_key($jws);
+
+    is($header->{'alg'}, 'ES512', 'P-521 full JWS has ES512 algorithm (RFC 7518)');
+    ok($header->{'jwk'}, 'P-521 full JWS includes jwk header');
+    is($header->{'jwk'}{'crv'}, 'P-521', 'P-521 jwk has correct curve');
+
+    is_deeply($payload, { curve => '521' }, 'P-521 full JWS payload round-trips');
+}
+
+#----------------------------------------------------------------------
 # Tests: create_key_id_jws (ECDSA P-256)
 #----------------------------------------------------------------------
 
@@ -272,6 +311,7 @@ for my $pair (
     ['RSA',   $_RSA_KEY],
     ['P-256', $_P256_KEY],
     ['P-384', $_P384_KEY],
+    ['P-521', $_P521_KEY],
 ) {
     my ($label, $key_pem) = @$pair;
 

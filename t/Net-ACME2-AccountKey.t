@@ -1,4 +1,4 @@
-#!/usr/bin/env perl
+#!/usr/bin/perl
 
 use strict;
 use warnings;
@@ -52,6 +52,25 @@ LeDDedG+NvKKcj0P3uJV994RSyitrijBQvN2ccSuL67IHUQ3I4O7S7eKRNsU8R7K
 -----END EC PRIVATE KEY-----
 END
 
+my $_P521_KEY = <<END;
+-----BEGIN EC PRIVATE KEY-----
+MIIChgIBAQRCAcOXyhHQ4AOAVx+EnClQLCYdiQYFmOKvsmFNVZ4gjsIy+PwvvAFv
+p8//UOyggDHJvc07uhocuW4947+dpsYHhWsToIIBrzCCAasCAQEwTQYHKoZIzj0B
+AQJCAf//////////////////////////////////////////////////////////
+////////////////////////////MIGHBEIB////////////////////////////
+//////////////////////////////////////////////////////////wEQVGV
+PrlhjhyaH5KaIaC2hUDuotpyW5mzFfO4tImRjvEJ4VYZOVHsfpN7FlLAvTuxvwc1
+c9+IPSw08e9FH9RrUD8ABIGFBADGhY4GtwQE6c2ePstmI5W0QpxkgTkFP7Uh+Civ
+YGtNPbqhS1537+dZKP4dwSei/6jeM0izwYVqQpv5fn4xwuW9ZgEYOSlqeJo7wARc
+il+0LH0b2Zj1RElXm0RoF6+9Fyc+ZiyX7nKZXvQmQMVQuQE/rQdhNTxwhqJywkCI
+vpR2n9FmUAJCAf//////////////////////////////////////////+lGGh4O/
+L5Zrf8wBSPcJpdA7tcm4iZxHrrtvtx6ROGQJAgEBoYGJA4GGAAQAF1sHhiFIOGNE
++6mDPkSpoHqrF6QHJv/nvZwWv6QV1UAIipGiEk1P6NeKyhtCP/VeZSZ3UBQFgz6T
+dW0qfjp5TSgBdrSrZfIRAbbPPgCLLcoVNjlbsNElv8RvduY3DTzKAIF9/WTR8vNq
+zmBr9cVwv/Ji2IycSNLMEa71i6GnelHbVQU=
+-----END EC PRIVATE KEY-----
+END
+
 #----------------------------------------------------------------------
 # Tests: constructor and get_type() with PEM inputs
 #----------------------------------------------------------------------
@@ -72,6 +91,12 @@ END
     my $p384 = Net::ACME2::AccountKey->new($_P384_KEY);
     isa_ok($p384, 'Net::ACME2::AccountKey', 'P-384 PEM constructs AccountKey');
     is($p384->get_type(), 'ecdsa', 'P-384 PEM key type is ecdsa');
+}
+
+{
+    my $p521 = Net::ACME2::AccountKey->new($_P521_KEY);
+    isa_ok($p521, 'Net::ACME2::AccountKey', 'P-521 PEM constructs AccountKey');
+    is($p521->get_type(), 'ecdsa', 'P-521 PEM key type is ecdsa');
 }
 
 #----------------------------------------------------------------------
@@ -131,6 +156,17 @@ END
     is($jwk->{'crv'}, 'P-384', 'P-384 JWK curve is P-384');
 }
 
+{
+    my $p521 = Net::ACME2::AccountKey->new($_P521_KEY);
+    my $jwk = $p521->get_struct_for_public_jwk();
+
+    is($jwk->{'kty'}, 'EC', 'P-521 JWK kty is EC');
+    is($jwk->{'crv'}, 'P-521', 'P-521 JWK curve is P-521');
+    ok($jwk->{'x'}, 'P-521 JWK has x coordinate');
+    ok($jwk->{'y'}, 'P-521 JWK has y coordinate');
+    ok(!$jwk->{'d'}, 'P-521 public JWK has no private key (d)');
+}
+
 #----------------------------------------------------------------------
 # Tests: get_jwk_thumbprint
 #----------------------------------------------------------------------
@@ -166,6 +202,11 @@ END
 {
     my $p384 = Net::ACME2::AccountKey->new($_P384_KEY);
     is($p384->get_jwa_alg(), 'ES384', 'P-384 JWA alg is ES384');
+}
+
+{
+    my $p521 = Net::ACME2::AccountKey->new($_P521_KEY);
+    is($p521->get_jwa_alg(), 'ES512', 'P-521 JWA alg is ES512 (not ES521)');
 }
 
 #----------------------------------------------------------------------
@@ -207,6 +248,12 @@ END
     my $p384 = Net::ACME2::AccountKey->new($_P384_KEY);
     my $sig = $p384->sign_jwa('test message');
     ok(defined($sig) && length($sig) > 0, 'P-384 sign_jwa produces a signature');
+}
+
+{
+    my $p521 = Net::ACME2::AccountKey->new($_P521_KEY);
+    my $sig = $p521->sign_jwa('test message');
+    ok(defined($sig) && length($sig) > 0, 'P-521 sign_jwa produces a signature');
 }
 
 #----------------------------------------------------------------------
