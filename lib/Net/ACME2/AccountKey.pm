@@ -12,7 +12,7 @@ use constant {
     _JWA_ALG => {
         secp256r1 => 'ES256',
         secp384r1 => 'ES384',
-        secp521r1 => 'ES521',
+        secp521r1 => 'ES512',
     },
 
     # Shouldn’t be needed?
@@ -20,7 +20,7 @@ use constant {
     _JWA_SHA => {
         secp256r1 => 'sha256',
         secp384r1 => 'sha384',
-        secp521r1 => 'sha521',
+        secp521r1 => 'sha512',
     },
 
     _TRY_CRYPTX => 1,
