@@ -85,7 +85,7 @@ sub create_certificate {
         not_before => $now - _VALIDITY_DELTA(),
         extensions => [
             [ subjectAltName => [ dNSName => $domain ] ],
-            [ 'acmeValidation-v1' => Digest::SHA::sha256($key_authz) ],
+            [ 'acmeValidation-v1' => $key_authz_sha ],
         ],
     );
 
