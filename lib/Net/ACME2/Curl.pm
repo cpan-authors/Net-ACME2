@@ -139,7 +139,11 @@ sub _imitate_http_tiny {
     for my $line ( split m<\x0d?\x0a>, $head ) {
         next if !length $line;
 
-        if (defined $reason) {
+        if ( $line =~ m<\AHTTP/\S+ \s+ \d+ \s+ (.*)>x ) {
+            $reason = $1;
+            %headers = ();
+        }
+        elsif (defined $reason) {
             my ($name, $value) = split m<\s*:\s*>, $line, 2;
             $name =~ tr<A-Z><a-z>;
 
@@ -156,12 +160,7 @@ sub _imitate_http_tiny {
             }
         }
         else {
-            if ( $line =~ m<.+? \s+ .+? \s+ (.*)>x ) {
-                $reason = $1;
-            }
-            else {
-                die Net::ACME2::X->create('Generic', "Unparsable first header line: [$line]");
-            }
+            die Net::ACME2::X->create('Generic', "Unparsable first header line: [$line]");
         }
     }
 
