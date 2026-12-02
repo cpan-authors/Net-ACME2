@@ -38,14 +38,10 @@ lib/Net/ACME2/PromiseUtil.pm
 lib/Net/ACME2/RetryAfter.pm
 lib/Net/ACME2/X.pm
 lib/Net/ACME2/X/ACME.pm
-lib/Net/ACME2/X/Empty.pm
 lib/Net/ACME2/X/Generic.pm
 lib/Net/ACME2/X/HTTP/Network.pm
 lib/Net/ACME2/X/HTTP/Protocol.pm
-lib/Net/ACME2/X/InvalidCharacters.pm
-lib/Net/ACME2/X/InvalidParameter.pm
 lib/Net/ACME2/X/UnexpectedResponse.pm
-lib/Net/ACME2/X/UnrecognizedKey.pm
 LICENSE
 Makefile.PL
 MANIFEST			This list of files
