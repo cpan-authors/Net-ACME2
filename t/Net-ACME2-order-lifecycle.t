@@ -135,6 +135,13 @@ for my $test_case (
             'accept_challenge() succeeds',
         );
 
+        # RFC 8555 §7.5.1: challenge response payload must be {}
+        is_deeply(
+            $SERVER_OBJ->{'_last_challenge_payload'},
+            {},
+            'accept_challenge() sends empty payload per RFC 8555',
+        );
+
         # 7. poll_authorization
         my $authz_status = $acme->poll_authorization($authz);
         is( $authz_status, 'valid', 'authorization becomes valid after challenge accepted' );
