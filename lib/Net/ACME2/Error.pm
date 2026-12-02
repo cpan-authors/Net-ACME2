@@ -151,9 +151,14 @@ use constant _ACCESSORS => (
 sub to_string {
     my ($self) = @_;
 
-    my $identifier_str = join('/', @{ $self->identifier() }{'type', 'value'});
+    my $str = $self->SUPER::to_string();
 
-    return "$identifier_str: " . $self->SUPER::to_string();
+    my $id = $self->identifier();
+    if ($id) {
+        $str = join('/', @{$id}{'type', 'value'}) . ": $str";
+    }
+
+    return $str;
 }
 
 1;
