@@ -191,4 +191,75 @@ use Net::ACME2::Error ();
     is( scalar @subs, 0, 'subproblems() returns empty list when none' );
 }
 
+# RFC 8555 section 6.7.1: subproblem "identifier" is OPTIONAL.
+# Subproblem to_string() must not crash when identifier is absent.
+{
+    my $err = Net::ACME2::Error->new(
+        status      => 400,
+        type        => 'urn:ietf:params:acme:error:rejectedIdentifier',
+        detail      => 'multiple problems',
+        subproblems => [
+            {
+                type   => 'urn:ietf:params:acme:error:malformed',
+                detail => 'CSR names and identifiers do not match',
+            },
+        ],
+    );
+
+    my @subs = $err->subproblems();
+    is( scalar @subs, 1, 'one subproblem without identifier' );
+
+    my $sub_str;
+    my $lived = eval { $sub_str = $subs[0]->to_string(); 1 };
+    ok( $lived, 'subproblem to_string() survives missing identifier' );
+
+    like(
+        $sub_str,
+        qr/malformed/,
+        'subproblem to_string() includes type when identifier absent',
+    );
+
+    unlike(
+        $sub_str,
+        qr{/},
+        'subproblem to_string() omits type/value prefix when identifier absent',
+    );
+
+    my $parent_str;
+    $lived = eval { $parent_str = $err->to_string(); 1 };
+    ok( $lived, 'parent to_string() survives subproblem without identifier' );
+
+    like(
+        $parent_str,
+        qr/CSR names/,
+        'parent to_string() includes subproblem detail',
+    );
+}
+
+# Mixed subproblems: some with identifier, some without
+{
+    my $err = Net::ACME2::Error->new(
+        status      => 400,
+        type        => 'urn:ietf:params:acme:error:rejectedIdentifier',
+        subproblems => [
+            {
+                type       => 'urn:ietf:params:acme:error:rejectedIdentifier',
+                status     => 400,
+                identifier => { type => 'dns', value => 'example.com' },
+                detail     => 'CAA forbids issuance',
+            },
+            {
+                type   => 'urn:ietf:params:acme:error:malformed',
+                status => 400,
+                detail => 'bad encoding',
+            },
+        ],
+    );
+
+    my $str = $err->to_string();
+
+    like( $str, qr{dns/example\.com:}, 'subproblem with identifier has prefix' );
+    like( $str, qr/bad encoding/,      'subproblem without identifier present' );
+}
+
 done_testing();
