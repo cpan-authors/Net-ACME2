@@ -155,13 +155,11 @@ sub _imitate_http_tiny {
                 $headers{$name} = $value;
             }
         }
+        elsif ( $line =~ m<\A \S+ \s+ \d+ (?: \s+ (.*))? \z>x ) {
+            $reason = defined $1 ? $1 : q<>;
+        }
         else {
-            if ( $line =~ m<.+? \s+ .+? \s+ (.*)>x ) {
-                $reason = $1;
-            }
-            else {
-                die Net::ACME2::X->create('Generic', "Unparsable first header line: [$line]");
-            }
+            die Net::ACME2::X->create('Generic', "Unparsable first header line: [$line]");
         }
     }
 
