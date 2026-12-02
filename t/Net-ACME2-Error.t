@@ -125,18 +125,34 @@ use Net::ACME2::Error ();
     );
 }
 
-# Test description() with known ACME URN types
+# Test description() with known ACME URN types (RFC 8555 section 6.7)
 {
     my @known_types = (
-        [ 'badNonce'          => qr/unacceptable anti-replay nonce/ ],
-        [ 'rateLimited'       => qr/rate limit/ ],
-        [ 'unauthorized'      => qr/lacks sufficient authorization/ ],
-        [ 'serverInternal'    => qr/internal error/ ],
-        [ 'malformed'         => qr/malformed/ ],
-        [ 'badCSR'            => qr/unacceptable/ ],
-        [ 'rejectedIdentifier'=> qr/will not issue/ ],
-        [ 'caa'               => qr/CAA/ ],
-        [ 'dns'               => qr/DNS query/ ],
+        [ 'accountDoesNotExist'     => qr/account that does not exist/ ],
+        [ 'alreadyRevoked'          => qr/already been revoked/ ],
+        [ 'badCSR'                  => qr/unacceptable/ ],
+        [ 'badNonce'                => qr/unacceptable anti-replay nonce/ ],
+        [ 'badPublicKey'            => qr/public key the server does not support/ ],
+        [ 'badRevocationReason'     => qr/revocation reason/ ],
+        [ 'badSignatureAlgorithm'   => qr/algorithm the server does not support/ ],
+        [ 'caa'                     => qr/CAA/ ],
+        [ 'compound'                => qr/subproblems/ ],
+        [ 'connection'              => qr/could not connect/ ],
+        [ 'dns'                     => qr/DNS query/ ],
+        [ 'dnssec'                  => qr/DNSSEC/ ],
+        [ 'externalAccountRequired' => qr/externalAccountBinding/ ],
+        [ 'incorrectResponse'       => qr/challenge/ ],
+        [ 'invalidContact'          => qr/contact URL.*invalid/ ],
+        [ 'malformed'               => qr/malformed/ ],
+        [ 'orderNotReady'           => qr/not ready to be finalized/ ],
+        [ 'rateLimited'             => qr/rate limit/ ],
+        [ 'rejectedIdentifier'      => qr/will not issue/ ],
+        [ 'serverInternal'          => qr/internal error/ ],
+        [ 'tls'                     => qr/TLS error/ ],
+        [ 'unauthorized'            => qr/lacks sufficient authorization/ ],
+        [ 'unsupportedContact'      => qr/unsupported protocol scheme/ ],
+        [ 'unsupportedIdentifier'   => qr/not supported/ ],
+        [ 'userActionRequired'      => qr/instance/ ],
     );
 
     for my $t (@known_types) {
