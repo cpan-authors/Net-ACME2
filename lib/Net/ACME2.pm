@@ -1020,6 +1020,7 @@ sub _revoke_with_key {
 
     my $temp_http = Net::ACME2::HTTP->new(
         key => $key_obj,
+        ua  => $self->{'_async_ua'},
     );
 
     return Net::ACME2::PromiseUtil::then(
