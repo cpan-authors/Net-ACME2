@@ -95,4 +95,42 @@ test_unparseable_status_line_throws();
     is $resp->{reason}, undef, 'empty header yields undef reason (no crash)';
 }
 
+# --- HTTP/2 status line: no reason phrase -----------------------------------
+
+{
+    my $easy = MockEasy->new(
+        response_code => 200,
+        effective_url => 'https://example.com/acme',
+    );
+
+    my $head = "HTTP/2 200\r\ncontent-type: application/json\r\n";
+    my $body = '{"status":"valid"}';
+
+    my $resp = Net::ACME2::Curl::_imitate_http_tiny( $easy, $head, $body );
+
+    is $resp->{status},  200,  'HTTP/2 status parsed';
+    is $resp->{reason},  q<>,  'HTTP/2 reason is empty string (no reason phrase)';
+    is $resp->{headers}{'content-type'}, 'application/json', 'HTTP/2 headers parsed';
+    ok $resp->{success}, 'HTTP/2 200 is success';
+}
+
+# --- HTTP/2 non-success status: no reason phrase ----------------------------
+
+{
+    my $easy = MockEasy->new(
+        response_code => 403,
+        effective_url => 'https://example.com/acme',
+    );
+
+    my $head = "HTTP/2 403\r\nretry-after: 30\r\n";
+    my $body = '{"type":"urn:ietf:params:acme:error:unauthorized"}';
+
+    my $resp = Net::ACME2::Curl::_imitate_http_tiny( $easy, $head, $body );
+
+    is $resp->{status},  403,  'HTTP/2 403 status parsed';
+    is $resp->{reason},  q<>,  'HTTP/2 403 reason is empty string';
+    ok !$resp->{success}, 'HTTP/2 403 is not success';
+    is $resp->{headers}{'retry-after'}, '30', 'HTTP/2 error response headers parsed';
+}
+
 done_testing();
