@@ -720,9 +720,7 @@ sub accept_challenge {
     return Net::ACME2::PromiseUtil::then(
         $self->_post_url(
             $challenge_obj->url(),
-            {
-                keyAuthorization => $self->make_key_authorization($challenge_obj),
-            },
+            {},
         ),
         sub { undef },
     );

@@ -303,8 +303,13 @@ sub new {
         },
 
         'POST:/challenge/http-01/1' => sub {
+            my $args_hr = shift;
             my $h = $self->{'ca_class'}->HOST();
             $self->{'_challenge_accepted'} = 1;
+
+            my $content_hr = JSON::decode_json($args_hr->{'content'});
+            my $payload_json = MIME::Base64::decode_base64url($content_hr->{'payload'});
+            $self->{'_last_challenge_payload'} = JSON::decode_json($payload_json);
 
             return {
                 status => 'HTTP_OK',
