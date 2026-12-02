@@ -181,4 +181,48 @@ use Net::ACME2 ();
     );
 }
 
+# --- RFC 8288 §3: comma-separated link-values in a single header ---
+# A proxy or server may fold multiple Link headers into one per
+# RFC 7230 §3.2.6. The parser must split on commas.
+{
+    my $resp = MockResponse->new(
+        link => '<https://ca.example/cert/alt1>;rel="alternate", <https://ca.example/cert/alt2>;rel="alternate"',
+    );
+    my @urls = Net::ACME2::_parse_link_alternates($resp);
+    is_deeply(
+        \@urls,
+        ['https://ca.example/cert/alt1', 'https://ca.example/cert/alt2'],
+        'comma-separated link-values in single header',
+    );
+}
+
+# --- Comma-separated with mixed rel types ---
+{
+    my $resp = MockResponse->new(
+        link => '<https://ca.example/directory>;rel="index", <https://ca.example/cert/alt1>;rel="alternate"',
+    );
+    my @urls = Net::ACME2::_parse_link_alternates($resp);
+    is_deeply(
+        \@urls,
+        ['https://ca.example/cert/alt1'],
+        'comma-separated: non-alternate filtered out',
+    );
+}
+
+# --- Comma-separated combined with arrayref ---
+{
+    my $resp = MockResponse->new(
+        link => [
+            '<https://ca.example/cert/alt1>;rel="alternate", <https://ca.example/cert/alt2>;rel="alternate"',
+            '<https://ca.example/cert/alt3>;rel="alternate"',
+        ],
+    );
+    my @urls = Net::ACME2::_parse_link_alternates($resp);
+    is_deeply(
+        \@urls,
+        ['https://ca.example/cert/alt1', 'https://ca.example/cert/alt2', 'https://ca.example/cert/alt3'],
+        'comma-separated within arrayref entries',
+    );
+}
+
 done_testing();

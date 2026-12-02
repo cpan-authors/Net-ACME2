@@ -923,8 +923,15 @@ sub _parse_link_alternates {
 
     my @alt_urls;
     for my $link (@links) {
-        next unless $link =~ m{;\s*rel="alternate"}i;
-        push @alt_urls, $1 if $link =~ m{<([^>]+)>};
+
+        # RFC 8288 §3: Link = #link-value, i.e. comma-separated.
+        # A single header string may contain multiple link-values
+        # (e.g. after proxy header folding per RFC 7230 §3.2.6).
+        # Split on commas that precede a '<' to separate them.
+        for my $part (split /,\s*(?=<)/, $link) {
+            next unless $part =~ m{;\s*rel="alternate"}i;
+            push @alt_urls, $1 if $part =~ m{<([^>]+)>};
+        }
     }
 
     return @alt_urls;
