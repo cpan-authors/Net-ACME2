@@ -41,29 +41,33 @@ use constant _ACCESSORS => qw(
     type
 );
 
-#cf. https://ietf-wg-acme.github.io/acme/#errors
+#cf. RFC 8555 section 6.7
 use constant _TYPE_DESCRIPTION => {
-    badCSR                => 'The CSR is unacceptable (e.g., due to a short key)',
-    badNonce              => 'The client sent an unacceptable anti-replay nonce',
-    badSignatureAlgorithm => 'The JWS was signed with an algorithm the server does not support',
-    invalidContact        => 'A contact URL for an account was invalid',
-    unsupportedContact        => 'A contact URL for an account used an unsupported protocol scheme',
-    accountDoesNotExist   => 'The request specified an account that does not exist',
-    malformed             => 'The request message was malformed',
-    rateLimited           => 'The request exceeds a rate limit',
-    rejectedIdentifier    => 'The server will not issue for the identifier',
-    serverInternal        => 'The server experienced an internal error',
-    unauthorized          => 'The client lacks sufficient authorization',
-    unsupportedIdentifier => 'Identifier is not supported, but may be in the future',
-    userActionRequired => 'Visit the “instance” URL and take actions specified there',
-    badRevocationReason => 'The revocation reason provided is not allowed by the server',
-    dns => 'There was a problem with a DNS query',
-
-    connection            => 'The server could not connect to a validation target',
-    dnssec                => 'The server could not validate a DNSSEC signed domain',
-    caa                   => 'CAA records forbid the CA from issuing',
-    tls                   => 'The server received a TLS error during validation',
-    incorrectResponse     => 'Response received didn’t match the challenge’s requirements',
+    accountDoesNotExist     => 'The request specified an account that does not exist',
+    alreadyRevoked          => 'The request specified a certificate to be revoked that has already been revoked',
+    badCSR                  => 'The CSR is unacceptable (e.g., due to a short key)',
+    badNonce                => 'The client sent an unacceptable anti-replay nonce',
+    badPublicKey            => 'The JWS was signed with a public key the server does not support',
+    badRevocationReason     => 'The revocation reason provided is not allowed by the server',
+    badSignatureAlgorithm   => 'The JWS was signed with an algorithm the server does not support',
+    caa                     => 'CAA records forbid the CA from issuing',
+    compound                => 'Specific error conditions are indicated in the "subproblems" array',
+    connection              => 'The server could not connect to a validation target',
+    dns                     => 'There was a problem with a DNS query',
+    dnssec                  => 'The server could not validate a DNSSEC signed domain',
+    externalAccountRequired => 'The request must include a value for the "externalAccountBinding" field',
+    incorrectResponse       => 'Response received didn’t match the challenge’s requirements',
+    invalidContact          => 'A contact URL for an account was invalid',
+    malformed               => 'The request message was malformed',
+    orderNotReady           => 'The request attempted to finalize an order that is not ready to be finalized',
+    rateLimited             => 'The request exceeds a rate limit',
+    rejectedIdentifier      => 'The server will not issue for the identifier',
+    serverInternal          => 'The server experienced an internal error',
+    tls                     => 'The server received a TLS error during validation',
+    unauthorized            => 'The client lacks sufficient authorization',
+    unsupportedContact      => 'A contact URL for an account used an unsupported protocol scheme',
+    unsupportedIdentifier   => 'Identifier is not supported, but may be in the future',
+    userActionRequired      => 'Visit the "instance" URL and take actions specified there',
 };
 
 =head1 ACCESSORS
